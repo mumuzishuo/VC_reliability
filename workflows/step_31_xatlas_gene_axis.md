@@ -50,3 +50,29 @@ label reconciliation remain required before reading target responses.
 Any later axis changes must be based on metadata and recorded before
 target response evaluation. The final evaluation protocol tag remains
 pending.
+
+## HCT116 audit result · job 3240012
+
+The HPC output passed SHA256 verification and reported
+`VAR_AXIS_REVIEW_NEEDED`. Slurm completed with exit code `0:0` in 2 min 39 s.
+
+| Project result | Value |
+| --- | ---: |
+| Figshare file ID | 55021257 |
+| H5AD `var` rows | 38,606 |
+| Ensembl-shaped `_index` labels | 12,962 |
+| Candidate IDs directly and uniquely matched | 13 / 6,638 |
+| Candidate IDs unresolved under literal matching | 6,625 |
+| Range requests | 52 |
+| Bytes read | 1,737,208 |
+
+`_index` was the only identifier field present. It contains 25,644 labels
+outside the unversioned Ensembl pattern. The archived Step 22 candidate
+dictionary has 6,638 distinct nonempty names on the candidate subset, of
+which 13 equal their own IDs. This supports the gene-name-index hypothesis.
+The names and full dictionary uniqueness still need to be verified against
+the H5AD before accepting a mapping. The source of the numbers above is
+the project's metadata audit.
+
+Archive this result separately from the crosswalk audit, then follow
+[Step 32](step_32_reconcile_xatlas_gene_axis.md).
