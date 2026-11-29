@@ -72,3 +72,72 @@ Inspect `n_mapped`, `n_unresolved`, `n_step31_direct_anchors_verified`,
 Keep the mapping TSV, summary, input and output SHA256, commit ID and log.
 Use the same dictionary and independent H5AD index check for HEK293T
 after the HCT116 result is reviewed.
+
+## HCT116 result · job 3249568
+
+The user reported `COMPLETED 0:0` in 2 min 34 s and a passing output SHA256
+check. This metadata audit used the pinned Figshare v3 HCT116 H5AD
+(file `55021257`) and the verified 38,606-row X-Atlas feature dictionary.
+
+| Project result | Count |
+| --- | ---: |
+| Candidate expression IDs | 6,638 |
+| Literal Ensembl matches | 13 |
+| Matches through a unique release gene name | 6,624 |
+| Candidates with one unambiguous column | 6,637 |
+| Candidates with an ambiguous label | 1 |
+| Direct Step 31 anchors verified | 13 |
+| All index rows with an unambiguous dictionary correspondence | 38,563 / 38,606 |
+
+The 38,563 unambiguous index mappings agree with the dictionary's original
+gene names and zero-based token positions. The full index still contains
+21 ambiguous labels and 22 unrecognized labels. The raw index has no
+repeated labels. The candidate panel result remains
+`CANDIDATE_AXIS_REVIEW_NEEDED` until the one ambiguous row is reviewed.
+
+## Record the exception and audit HEK293T
+
+Print the HCT116 unresolved row and archive the actual outputs. Audit HEK293T
+from its own H5AD using the same reference dictionary and rules. Schedule
+HEK293T before pushing the HCT116 archive so credential entry and Slurm can
+proceed independently.
+
+```bash
+(
+  set -euo pipefail
+  cd "$HOME/VC_reliability_repo"
+  git pull --ff-only origin dev
+
+  vc_out=qc/v02_xatlas_gene_axis/job_3249568
+  vc_manifest=manifests/v02_xatlas_gene_axis_3249568.sha256
+  vc_files=("$vc_out"/{feature_h5ad_mapping.tsv,summary.json,code_commit.txt,SHA256SUMS}
+            logs/v02_xatlas_gene_axis/step32_3249568.out)
+
+  sha256sum --quiet -c "$vc_out/SHA256SUMS"
+  awk -F '\t' 'NR == 1 || $NF != "mapped"' "$vc_out/feature_h5ad_mapping.tsv"
+  sha256sum -- "${vc_files[@]}" > "$vc_manifest"
+  sha256sum --quiet -c "$vc_manifest"
+  git add -- "${vc_files[@]}" "$vc_manifest"
+  git diff --cached --check -- "${vc_files[@]}" "$vc_manifest"
+  git commit --only -m "results: archive HCT116 gene-axis crosswalk" -- \
+    "${vc_files[@]}" "$vc_manifest"
+
+  mkdir -p logs/v02_xatlas_gene_axis
+  sbatch slurm/step_32_reconcile_xatlas_gene_axis.slurm HEK293T
+  git -c credential.helper= -c credential.username=mumuzishuo push origin dev
+)
+```
+
+For the primary cross-context evaluation, retain the intersection of candidates
+with exactly one verified column in each context. Capture the identity and
+reason for every exclusion. The HCT116 ambiguity remains excluded under the
+current rule. Resolving it needs release metadata that establishes its identity
+and a separate version recorded before target outcomes are read. The token
+agreement among resolved columns is a diagnostic. Freeze the common feature
+axis after both audits and use it for all models and baselines. Subset the
+archived predictions to that axis while carrying forward the Step 30
+coefficients, risk scores, and risk ranking.
+
+HEK293T uses the same 1 CPU, 2 GB and 30 minute job configuration. Report its
+job ID and verify its own checksum, `cell_line`, mapped count, and unresolved
+IDs before preparing the common axis.
