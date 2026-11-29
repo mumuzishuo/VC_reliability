@@ -79,3 +79,76 @@ Retain the Step 30 source calibration and Step 33 prediction/risk order.
 
 The aligned `predictions.h5` stays on the HPC. Its SHA256 is in the
 archived run manifest.
+
+## Reported HCT116 result · job 3249703
+
+The user supplied a passing SHA256 check and the completed audit summary.
+The HCT116 cell cohort is confirmed under the Step 34 rules.
+
+| Project calculation | Result |
+| --- | ---: |
+| Matched and verified cell barcodes | 3,409,169 |
+| Duplicate or invalid H5AD barcodes | 0 |
+| Barcodes present in only one source | 0 |
+| Sample, guide pair or target label disagreements | 0 |
+| Invalid guide counts, guide flags or UMI metadata | 0 |
+| Verified GEMs | 109 |
+| Non-targeting cells | 165,777 |
+| GEMs with fewer than 30 controls | 0 |
+| GEMs with changed counts | 0 |
+| Candidate tasks with at least 30 cells in GEMs with at least 30 controls | 1,088 |
+| Tasks with changed support | 0 |
+| Range requests | 71 |
+| Remote bytes read | 297,552,000 |
+
+The audit joined every H5AD obs barcode to its guide record and reproduced
+the earlier candidate-support counts. The source was Figshare v3 file
+55021257. The range reader observed an ETag and `full_file_md5_verified`
+is false. The full-file MD5 and expression count validation remain pending.
+
+## Audit HEK293T
+
+Use the same script and thresholds for the second context. The reference
+guide audit has 4,534,299 cells, 223 GEMs and 218,838 non-targeting cells.
+One GEM has fewer than 30 controls. The earlier guide counts yield 1,088
+candidate tasks after applying the same 30-cell / 30-control rule.
+
+```bash
+cd "$HOME/VC_reliability_repo" &&
+git pull --ff-only origin dev &&
+mkdir -p logs/v01_xatlas_cell_metadata &&
+sbatch slurm/step_34_xatlas_cell_metadata.slurm HEK293T
+```
+
+Verify the new job with the summary commands above, using its actual job
+ID. Inspect the full barcode and field comparison as well as task support.
+The full external protocol can be frozen after both cohort audits and the
+expression count representation have been verified.
+
+## Archive the HCT116 cell audit
+
+```bash
+(
+  set -euo pipefail
+  cd "$HOME/VC_reliability_repo"
+  git pull --ff-only origin dev
+  vc_out=qc/v01_xatlas_cell_metadata/job_3249703
+  vc_manifest=manifests/v01_xatlas_hct116_cell_metadata_3249703.sha256
+  vc_files=("$vc_out"/{summary.json,gem_control_counts.tsv,task_support.tsv,code_commit.txt,SHA256SUMS}
+            logs/v01_xatlas_cell_metadata/step34_3249703.out)
+  sha256sum --quiet -c "$vc_out/SHA256SUMS"
+  sha256sum -- "${vc_files[@]}" > "$vc_manifest"
+  sha256sum --quiet -c "$vc_manifest"
+  git add -- "${vc_files[@]}" "$vc_manifest"
+  git diff --cached --check -- "${vc_files[@]}" "$vc_manifest"
+  if ! git diff --cached --quiet -- "${vc_files[@]}" "$vc_manifest"; then
+    git commit --only -m "qc: archive HCT116 cell metadata job 3249703" -- \
+      "${vc_files[@]}" "$vc_manifest"
+  fi
+  git -c credential.helper= -c credential.username=mumuzishuo push origin dev
+)
+```
+
+Keep the new HEK293T audit running independently of this archive push.
+The recorded HCT116 results above come from the supplied HPC summary.
+Archive these actual files to retain their hashes and run log.
