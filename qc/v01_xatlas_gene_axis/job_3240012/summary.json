@@ -1,0 +1,37 @@
+{
+  "status": "VAR_AXIS_REVIEW_NEEDED",
+  "var_index": "_index",
+  "n_var_rows": 38606,
+  "var_fields_present": [
+    "_index",
+    "mean_counts",
+    "mt",
+    "n_cells_by_counts",
+    "pct_dropout_by_counts",
+    "total_counts"
+  ],
+  "var_identifier_field_used": "_index",
+  "field_diagnostics": {
+    "_index": {
+      "exact_ensembl_id_rows": 12962,
+      "candidate_ids_once": 13,
+      "candidate_ids_duplicated": 0,
+      "candidate_ids_missing": 6625
+    }
+  },
+  "n_candidate_genes": 6638,
+  "n_exact_unique": 13,
+  "n_unresolved": 6625,
+  "range_requests": 52,
+  "remote_bytes_read": 1737208,
+  "cell_line": "HCT116",
+  "figshare_doi": "10.25452/figshare.plus.29190726.v3",
+  "file_id": 55021257,
+  "file_bytes": 209354246272,
+  "published_md5": "223d9171f2826cff7d6c251dc44f6097",
+  "source_url": "https://api.figshare.com/v2/file/download/55021257",
+  "feature_axis_sha256": "5e2caccf0e1be3e815df689eb915c9853854b91bcbb8a43ad1f0c72aef4a7729",
+  "python_version": "3.9.13",
+  "h5py_version": "3.7.0",
+  "curl_version": "curl 7.84.0 (x86_64-conda-linux-gnu) libcurl/7.84.0 OpenSSL/1.1.1q zlib/1.2.12 libssh2/1.10.0 nghttp2/1.46.0"
+}
