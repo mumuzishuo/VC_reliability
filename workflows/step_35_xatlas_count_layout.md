@@ -200,3 +200,20 @@ range requests. The old cap reproduced the observed failure, while the
 new cap allowed the sequence. Separate checks exercise the 1,024-request
 and byte limits. HPC results still require their own SHA256 and count
 summary checks.
+
+## Verified version 03 result · job 3251048
+
+The user supplied Slurm `COMPLETED 0:0` in 30 min 18 sec, an empty stderr,
+`XATLAS_COUNT_LAYOUT_AUDIT_COMPLETE 3251048` and a passing SHA256 check.
+The final summary was `COUNT_SAMPLES_CONFIRMED`. Both contexts passed all
+32 fixed-row checks, including row-sum agreement with `total_counts`.
+HCT116 used 275 requests and 55,462,016 bytes. HEK293T used 277 requests
+and 65,939,773 bytes. Both files used CSR storage with float32 counts and
+int64 indices. Their feature count was 38,606; the shared evaluation axis
+has 6,637 genes and SHA256
+`e445b82dd8571387b158ac0e0d30f68ce21ad0e63b499d7192568077217ac1bd`.
+
+The audit validated the sampled count representation and denominators.
+Full matrix validation and whole-file MD5 remain pending. Continue with
+[Step 36](step_36_freeze_xatlas_protocol.md) to prepare the hash-linked
+external evaluation protocol and archive/tag the actual HPC outputs.
