@@ -1,0 +1,21 @@
+OUTPUT_DIR=results/v01_xatlas_shared_gene_axis/job_3249654
+{
+  "status": "XATLAS_PREDICTION_CANDIDATE",
+  "n_tasks": 1088,
+  "n_genes": 6637,
+  "atlas_axis_confirmed": true,
+  "alpha_paired": 0.6019758092849216,
+  "alpha_common": 0.7550802413023521,
+  "n_retained_primary_80": 871,
+  "actual_coverage": 0.8005514705882353,
+  "n_candidate_genes": 6638,
+  "n_excluded_genes": 1,
+  "n_shared_genes_with_different_columns": 0,
+  "cell_cohort_confirmed": false,
+  "figshare_doi": "10.25452/figshare.plus.29190726.v3",
+  "figshare_file_ids": {
+    "HCT116": 55021257,
+    "HEK293T": 55074802
+  }
+}
+XATLAS_SHARED_GENE_AXIS_COMPLETE 3249654

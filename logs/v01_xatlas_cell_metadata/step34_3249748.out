@@ -1,0 +1,54 @@
+OUTPUT_DIR=qc/v01_xatlas_cell_metadata/job_3249748
+Indexing HEK293T guide CSV
+Comparing HEK293T obs to 4,534,299 guide calls
+Scanned 50,000/4,534,299 obs rows
+Scanned 500,000/4,534,299 obs rows
+Scanned 1,000,000/4,534,299 obs rows
+Scanned 1,500,000/4,534,299 obs rows
+Scanned 2,000,000/4,534,299 obs rows
+Scanned 2,500,000/4,534,299 obs rows
+Scanned 3,000,000/4,534,299 obs rows
+Scanned 3,500,000/4,534,299 obs rows
+Scanned 4,000,000/4,534,299 obs rows
+Scanned 4,500,000/4,534,299 obs rows
+Scanned 4,534,299/4,534,299 obs rows
+{
+  "status": "CELL_METADATA_CONFIRMED",
+  "cell_line": "HEK293T",
+  "cell_cohort_confirmed": true,
+  "figshare_doi": "10.25452/figshare.plus.29190726.v3",
+  "h5ad_file_id": 55074802,
+  "h5ad_size_bytes": 350164035901,
+  "published_md5": "800f112016036d393b4f23a64a0ec58c",
+  "guide_csv_file_id": 59490734,
+  "guide_csv_rows": 4534299,
+  "matched_barcodes": 4534299,
+  "duplicate_obs_barcodes": 0,
+  "invalid_obs_barcodes": 0,
+  "verified_cells": 4534299,
+  "sample_mismatches": 0,
+  "guide_pair_mismatches": 0,
+  "target_label_mismatches": 0,
+  "invalid_guide_counts": 0,
+  "failed_guide_filter": 0,
+  "invalid_total_counts": 0,
+  "obs_rows": 4534299,
+  "obs_only_barcodes": 0,
+  "guide_only_barcodes": 0,
+  "verified_gems": 223,
+  "non_targeting_cells": 218838,
+  "gems_with_lt30_controls": 1,
+  "gems_with_changed_counts": 0,
+  "n_candidate_tasks": 1088,
+  "n_tasks_ge30_cells_in_gems_ge30_controls": 1088,
+  "n_tasks_with_changed_support": 0,
+  "python_version": "3.9.13",
+  "h5py_version": "3.7.0",
+  "transport": "https_range",
+  "full_file_md5_verified": false,
+  "range_budget_bytes": 1073741824,
+  "range_requests": 98,
+  "remote_bytes_read": 409413949,
+  "etag_present": true
+}
+XATLAS_CELL_METADATA_AUDIT_COMPLETE 3249748

@@ -1,0 +1,202 @@
+{
+  "status": "COUNT_SAMPLES_CONFIRMED",
+  "figshare_doi": "10.25452/figshare.plus.29190726.v3",
+  "cohorts": [
+    {
+      "cell_line": "HCT116",
+      "figshare_file_id": 55021257,
+      "cell_metadata_summary_sha256": "22aa1be5674ad208b0733f50b54b0e1f82e289a480722442579c8d975185f66a",
+      "count_path": "X",
+      "matrix_candidates": {
+        "X": {
+          "layout": "csr_matrix",
+          "shape": [
+            3409169,
+            38606
+          ],
+          "arrays": {
+            "data": {
+              "shape": [
+                17414414157
+              ],
+              "dtype": "float32",
+              "chunks": [
+                132862
+              ],
+              "compression": null
+            },
+            "indices": {
+              "shape": [
+                17414414157
+              ],
+              "dtype": "int64",
+              "chunks": [
+                66431
+              ],
+              "compression": null
+            },
+            "indptr": {
+              "shape": [
+                3409170
+              ],
+              "dtype": "int64",
+              "chunks": [
+                6659
+              ],
+              "compression": null
+            }
+          }
+        }
+      },
+      "sampled_row_offsets_0based": [
+        0,
+        109973,
+        219946,
+        329919,
+        439892,
+        549865,
+        659838,
+        769812,
+        879785,
+        989758,
+        1099731,
+        1209704,
+        1319677,
+        1429651,
+        1539624,
+        1649597,
+        1759570,
+        1869543,
+        1979516,
+        2089490,
+        2199463,
+        2309436,
+        2419409,
+        2529382,
+        2639355,
+        2749329,
+        2859302,
+        2969275,
+        3079248,
+        3189221,
+        3299194,
+        3409168
+      ],
+      "selection_rule": "up to 32 equally spaced row offsets; fixed before reading X values",
+      "full_matrix_validated": false,
+      "status": "COUNT_SAMPLE_CONFIRMED",
+      "n_rows_checked": 32,
+      "n_rows_with_finite_nonnegative_counts": 32,
+      "n_rows_with_integer_counts": 32,
+      "n_rows_with_unique_column_entries": 32,
+      "n_rows_matching_total_umis": 32,
+      "n_shared_features": 6637,
+      "transport": "https_range",
+      "full_file_md5_verified": false,
+      "range_budget_bytes": 1073741824,
+      "range_requests": 275,
+      "remote_bytes_read": 55462016,
+      "etag_present": true
+    },
+    {
+      "cell_line": "HEK293T",
+      "figshare_file_id": 55074802,
+      "cell_metadata_summary_sha256": "0a983740625b9e70a2d7c1ef61c4ae37167829b7804e5f7bb656d58ddcc4fc5d",
+      "count_path": "X",
+      "matrix_candidates": {
+        "X": {
+          "layout": "csr_matrix",
+          "shape": [
+            4534299,
+            38606
+          ],
+          "arrays": {
+            "data": {
+              "shape": [
+                29136391388
+              ],
+              "dtype": "float32",
+              "chunks": [
+                111147
+              ],
+              "compression": null
+            },
+            "indices": {
+              "shape": [
+                29136391388
+              ],
+              "dtype": "int64",
+              "chunks": [
+                111147
+              ],
+              "compression": null
+            },
+            "indptr": {
+              "shape": [
+                4534300
+              ],
+              "dtype": "int64",
+              "chunks": [
+                8857
+              ],
+              "compression": null
+            }
+          }
+        }
+      },
+      "sampled_row_offsets_0based": [
+        0,
+        146267,
+        292535,
+        438803,
+        585070,
+        731338,
+        877606,
+        1023873,
+        1170141,
+        1316409,
+        1462676,
+        1608944,
+        1755212,
+        1901479,
+        2047747,
+        2194015,
+        2340282,
+        2486550,
+        2632818,
+        2779085,
+        2925353,
+        3071621,
+        3217888,
+        3364156,
+        3510424,
+        3656691,
+        3802959,
+        3949227,
+        4095494,
+        4241762,
+        4388030,
+        4534298
+      ],
+      "selection_rule": "up to 32 equally spaced row offsets; fixed before reading X values",
+      "full_matrix_validated": false,
+      "status": "COUNT_SAMPLE_CONFIRMED",
+      "n_rows_checked": 32,
+      "n_rows_with_finite_nonnegative_counts": 32,
+      "n_rows_with_integer_counts": 32,
+      "n_rows_with_unique_column_entries": 32,
+      "n_rows_matching_total_umis": 32,
+      "n_shared_features": 6637,
+      "transport": "https_range",
+      "full_file_md5_verified": false,
+      "range_budget_bytes": 1073741824,
+      "range_requests": 277,
+      "remote_bytes_read": 65939773,
+      "etag_present": true
+    }
+  ],
+  "feature_axis_sha256": "e445b82dd8571387b158ac0e0d30f68ce21ad0e63b499d7192568077217ac1bd",
+  "python_version": "3.9.13",
+  "numpy_version": "1.21.5",
+  "h5py_version": "3.7.0"
+}

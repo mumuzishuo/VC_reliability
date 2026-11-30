@@ -1,0 +1,43 @@
+{
+  "cell_line": "HEK293T",
+  "figshare_doi": "10.25452/figshare.plus.29190726.v3",
+  "file_id": 55074802,
+  "file_bytes": 350164035901,
+  "published_md5": "800f112016036d393b4f23a64a0ec58c",
+  "source_url": "https://api.figshare.com/v2/file/download/55074802",
+  "var_index": "_index",
+  "n_var_rows": 38606,
+  "n_dictionary_rows": 38606,
+  "gene_metadata_sha256": "33900a0dbaeafb84601c7c8ba7c6642c440774fc3f49613dab11cf1f2bf0fdbf",
+  "feature_axis_sha256": "5e2caccf0e1be3e815df689eb915c9853854b91bcbb8a43ad1f0c72aef4a7729",
+  "range_requests": 51,
+  "remote_bytes_read": 1736952,
+  "python_version": "3.9.13",
+  "h5py_version": "3.7.0",
+  "pyarrow_version": "16.1.0",
+  "mapping_rule": "Literal exact Ensembl ID or exact unique release gene name. Require one unambiguous H5AD column per mapped candidate.",
+  "status": "CANDIDATE_AXIS_REVIEW_NEEDED",
+  "n_candidate_genes": 6638,
+  "n_mapped": 6637,
+  "n_unresolved": 1,
+  "index_label_counts": {
+    "ambiguous_index_label": 21,
+    "literal_ensembl_id": 12962,
+    "unique_release_gene_name": 25601,
+    "unrecognized_index_label": 22
+  },
+  "n_dictionary_ids_with_one_unambiguous_column": 38563,
+  "full_index_dictionary_bijection": false,
+  "n_unambiguous_index_labels_equal_to_release_name": 38563,
+  "n_unambiguous_columns_equal_to_token": 38563,
+  "n_dictionary_duplicate_gene_names": 21,
+  "n_duplicated_raw_index_labels": 0,
+  "candidate_mapping_methods": {
+    "literal_ensembl_id": 13,
+    "unique_release_gene_name": 6624
+  },
+  "candidate_status_counts": {
+    "ambiguous_label": 1,
+    "mapped": 6637
+  }
+}

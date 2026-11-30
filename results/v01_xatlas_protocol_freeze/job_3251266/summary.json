@@ -1,0 +1,16 @@
+{
+  "status": "EXTERNAL_PROTOCOL_BUNDLE_PREPARED",
+  "protocol_id": "xatlas-external-v01",
+  "n_tasks": 1088,
+  "n_genes": 6637,
+  "n_retained_primary_80": 871,
+  "cell_contexts_confirmed": [
+    "HCT116",
+    "HEK293T"
+  ],
+  "count_samples_confirmed": true,
+  "full_matrix_validated": false,
+  "full_h5ad_md5_verified": false,
+  "protocol_tag_pending": true,
+  "predictions_sha256": "d086518cba4e021cd4ca73b1f8edc1c8d4cdf0d59178e85581da2382aacdd8f4"
+}
