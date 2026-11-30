@@ -15,6 +15,7 @@ class CountRangeReader(ranges.CachedRangeReader):
     """Fetch a whole HDF5 request with at most 64 KiB padding at each end."""
 
     BLOCK_BYTES = 64 * 1024
+    MAX_REQUESTS = 1024
 
     def readinto(self, buffer):
         start = self.position
@@ -28,8 +29,10 @@ class CountRangeReader(ranges.CachedRangeReader):
             offset = start // self.BLOCK_BYTES * self.BLOCK_BYTES
             stop = min(self.size, ((start + count - 1) // self.BLOCK_BYTES + 1) * self.BLOCK_BYTES)
             length = stop - offset
-            if self.bytes_read + length > self.MAX_BYTES or self.requests >= self.MAX_REQUESTS:
-                raise OSError("Count inspection reached the byte or request budget")
+            if self.requests >= self.MAX_REQUESTS:
+                raise OSError(f"Count request limit reached: {self.requests}/{self.MAX_REQUESTS}")
+            if self.bytes_read + length > self.MAX_BYTES:
+                raise OSError(f"Count byte limit reached: {self.bytes_read}+{length}/{self.MAX_BYTES}")
             self.requests += 1
             print(f"COUNT_RANGE {self.requests} start={offset} bytes={length}", flush=True)
             started = time.monotonic()
@@ -68,6 +71,8 @@ def main():
     audit.cells.ranges.CachedRangeReader = CountRangeReader
     audit.read_row = read_row_with_progress
     print("COUNT_RANGE_PADDING_BYTES=65536", flush=True)
+    print(f"COUNT_MAX_REQUESTS_PER_FILE={CountRangeReader.MAX_REQUESTS}", flush=True)
+    print(f"COUNT_MAX_BYTES_PER_FILE={CountRangeReader.MAX_BYTES}", flush=True)
     audit.main()
 
 

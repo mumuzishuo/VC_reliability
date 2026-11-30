@@ -159,3 +159,44 @@ if test -s "$vc_out/SHA256SUMS"; then
   sha256sum --quiet -c "$vc_out/SHA256SUMS" && cat "$vc_out/summary.json"
 fi
 ```
+
+## Request-limit failure · job 3250957
+
+The user reported `FAILED 1:0` after 15 min 13 sec. The stderr ended with
+`OSError: Count inspection reached the byte or request budget`. Stdout
+showed `COUNT_RANGE_DONE 256` and 51,398,784 received bytes, followed by
+the exception while reading HCT116 row 3,189,221. This identifies the
+256-request cap as the stopping condition. The byte cap was 1 GiB.
+
+The smaller-range retry inherited the metadata reader's 256-request
+ceiling. That ceiling was insufficient for the full 32-row sparse count
+audit. Version 03 sets the count reader's per-file request cap to 1,024.
+The byte cap is 1 GiB per file and the Slurm limit is one hour. Requests
+and byte-budget errors now report the corresponding limit and usage.
+The audit uses the original fixed row offsets and count/UMI checks.
+
+Submit the updated entry point with a new versioned output directory.
+
+```bash
+cd "$HOME/VC_reliability_repo" &&
+git pull --ff-only origin dev &&
+mkdir -p logs/v03_xatlas_count_layout &&
+sbatch slurm/step_35b_xatlas_count_layout.slurm
+```
+
+```bash
+vc_job_id=YOUR_NEW_JOB_ID
+sacct -X -j "$vc_job_id" --format=JobID,State,ExitCode,Elapsed
+tail -n 15 "logs/v03_xatlas_count_layout/step35b_$vc_job_id.out"
+tail -n 15 "logs/v03_xatlas_count_layout/step35b_$vc_job_id.err"
+vc_out="qc/v03_xatlas_count_layout/job_$vc_job_id"
+if test -s "$vc_out/SHA256SUMS"; then
+  sha256sum --quiet -c "$vc_out/SHA256SUMS" && cat "$vc_out/summary.json"
+fi
+```
+
+Version 03 was tested with a simulated sequence exceeding 256 distinct
+range requests. The old cap reproduced the observed failure, while the
+new cap allowed the sequence. Separate checks exercise the 1,024-request
+and byte limits. HPC results still require their own SHA256 and count
+summary checks.

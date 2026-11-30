@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --job-name=vc_xatlas_counts2
+#SBATCH --job-name=vc_xatlas_counts3
 #SBATCH --account=zhenwei01_bio214
 #SBATCH --partition=cpu8358
 #SBATCH --qos=26cores
@@ -7,8 +7,8 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
 #SBATCH --time=01:00:00
-#SBATCH --output=logs/v02_xatlas_count_layout/step35b_%j.out
-#SBATCH --error=logs/v02_xatlas_count_layout/step35b_%j.err
+#SBATCH --output=logs/v03_xatlas_count_layout/step35b_%j.out
+#SBATCH --error=logs/v03_xatlas_count_layout/step35b_%j.err
 
 set -euo pipefail
 cd "$HOME/VC_reliability_repo"
@@ -19,7 +19,7 @@ vc_job=slurm/step_35b_xatlas_count_layout.slurm
 vc_axis=results/v01_xatlas_shared_gene_axis/job_3249654
 vc_hct=qc/v01_xatlas_cell_metadata/job_3249703
 vc_hek=qc/v01_xatlas_cell_metadata/job_3249748
-vc_out="qc/v02_xatlas_count_layout/job_$SLURM_JOB_ID"
+vc_out="qc/v03_xatlas_count_layout/job_$SLURM_JOB_ID"
 vc_commit=$(git rev-parse HEAD)
 echo "OUTPUT_DIR=$vc_out"
 
