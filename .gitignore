@@ -1,5 +1,6 @@
 # Raw and large single-cell files
 *.h5ad
+*.h5ad.partial
 *.h5
 *.hdf5
 *.loom
