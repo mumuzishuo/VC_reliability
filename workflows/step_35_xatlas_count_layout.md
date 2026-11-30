@@ -105,3 +105,57 @@ HPC-generated files and logs under one SHA256 manifest.
 Figshare range audits have validated the accessed metadata bytes through
 the checked transport. Full-file MD5 verification remains open for both
 large H5ADs.
+
+## Slow initial attempt · job 3250835
+
+The user reported Slurm `RUNNING 0:0` at 33 min 53 sec. The latest stdout
+was `Checking 32 fixed X rows` for HCT116 and stderr was empty. The
+initial checker prints between cohorts. These logs establish the last
+reported phase and do not identify the row or whether a network transfer
+is currently active.
+
+The original cached reader fetches aligned 4 MiB blocks. Reading distant
+small rows can fetch substantially more data than the requested rows.
+The retry entry point uses the original checks and row offsets with
+adaptive ranges padded to 64 KiB boundaries. A large HDF5 read is fetched
+in one request and cache hits reuse previous bytes. The byte/request
+budgets, HTTPS range validation and ETag checks also apply to the retry.
+Every uncached range prints its requested size, completion time and total
+bytes received. Each row prints a start and read-complete marker.
+
+The original scripts stay available for their recorded checksum chains.
+The retry is in `16_retry_xatlas_count_layout.py`, uses a separate Slurm
+entry point and writes to `qc/v02_xatlas_count_layout/job_<id>`.
+
+First check the original job's current state.
+
+```bash
+sacct -X -j 3250835 --format=JobID,State,ExitCode,Elapsed
+```
+
+If it has completed, verify its existing output before launching a retry.
+If it is still running, cancel that attempt and submit the retry.
+
+```bash
+scancel 3250835
+cd "$HOME/VC_reliability_repo" &&
+git pull --ff-only origin dev &&
+mkdir -p logs/v02_xatlas_count_layout &&
+sbatch slurm/step_35b_xatlas_count_layout.slurm
+```
+
+The retry covers both cell lines with the original 32 offsets per file.
+The HDF5 layout and chunk sizes can still impose substantial reads. Use
+the new progress log to determine the rate rather than assigning a fixed
+duration from the small row count.
+
+```bash
+vc_job_id=YOUR_RETRY_JOB_ID
+sacct -X -j "$vc_job_id" --format=JobID,State,ExitCode,Elapsed
+tail -n 20 "logs/v02_xatlas_count_layout/step35b_$vc_job_id.out"
+tail -n 20 "logs/v02_xatlas_count_layout/step35b_$vc_job_id.err"
+vc_out="qc/v02_xatlas_count_layout/job_$vc_job_id"
+if test -s "$vc_out/SHA256SUMS"; then
+  sha256sum --quiet -c "$vc_out/SHA256SUMS" && cat "$vc_out/summary.json"
+fi
+```
