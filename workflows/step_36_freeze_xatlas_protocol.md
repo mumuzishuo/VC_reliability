@@ -95,9 +95,28 @@ Expect 1,088 tasks, 6,637 genes, 871 retained flags and
 `protocol_tag_pending: true`. Review the protocol and risk-policy tables
 before tagging.
 
+## Confirmed preparation run
+
+The user supplied Slurm and checksum output for job `3251266`.
+It completed with `COMPLETED 0:0` in 18 seconds and passed its
+`SHA256SUMS` check at
+`results/v01_xatlas_protocol_freeze/job_3251266`.
+
+The reported bundle contains 1,088 tasks, 6,637 genes and 871 retained
+primary-policy tasks. Both cell contexts are confirmed and count samples
+have passed. Full matrix validation and whole-H5AD MD5 verification are
+still pending. The prediction H5 is pinned by SHA256
+`d086518cba4e021cd4ca73b1f8edc1c8d4cdf0d59178e85581da2382aacdd8f4`.
+
+The run reports `protocol_tag_pending: true`. Archive the actual files
+with the command below and publish the tag to complete this freeze.
+Keep the prepared summary unchanged after tagging so it records the
+state of that run. External response construction and performance
+scoring follow the published protocol tag.
+
 ## Archive the actual QC and bundle, then tag
 
-Use the actual Step 36 job ID. The following command archives the pending
+The following command uses the confirmed Step 36 job ID and archives the pending
 HEK293T crosswalk, shared feature axis, full cell audits, count audit and
 protocol bundle. The prediction H5 remains at its hashed HPC path.
 
@@ -106,7 +125,7 @@ protocol bundle. The prediction H5 remains at its hashed HPC path.
   set -euo pipefail
   cd "$HOME/VC_reliability_repo"
   git pull --ff-only origin dev
-  vc_job_id=YOUR_NEW_JOB_ID
+  vc_job_id=3251266
   vc_runs=(
     qc/v02_xatlas_gene_axis/job_3249583
     results/v01_xatlas_shared_gene_axis/job_3249654
