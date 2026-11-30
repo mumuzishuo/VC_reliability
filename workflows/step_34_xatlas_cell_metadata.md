@@ -152,3 +152,22 @@ expression count representation have been verified.
 Keep the new HEK293T audit running independently of this archive push.
 The recorded HCT116 results above come from the supplied HPC summary.
 Archive these actual files to retain their hashes and run log.
+
+## Reported HEK293T result · job 3249748
+
+The user supplied a passing SHA256 check and a `CELL_METADATA_CONFIRMED`
+summary. The audit verified all 4,534,299 barcodes with zero duplicate,
+invalid, unmatched, sample, guide-pair or target-label differences.
+It reproduced 223 GEMs and 218,838 non-targeting cells. One GEM had fewer
+than 30 controls. All 1,088 candidate tasks still met the primary support
+rule and none of their support counts changed. All guide counts, guide
+flags and total-UMI metadata values passed the recorded validity checks.
+
+The run used 98 ranges and received 409,413,949 remote bytes. An ETag was
+present. Full-file MD5 verification is still pending under this range
+intake.
+
+Both cell cohorts have now passed Step 34 according to their HPC
+summaries. [Step 35](step_35_xatlas_count_layout.md) inspects count storage
+and sampled UMI denominators in both files. Its archive command preserves
+the pending crosswalk, shared-axis and full-cell audit outputs.
