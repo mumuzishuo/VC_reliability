@@ -1,5 +1,17 @@
 # Step 37 · Download and verify the external H5AD counts
 
+## Operational update — 2026-12-01
+
+The running v01 jobs 3252363 (HCT116) and 3254594 (HEK293T) remain active.
+An additional HCT116 job, 3258268, reached curl despite the advisory lock
+and failed on S3 connection refusal, with zero downloaded bytes in each of
+five attempts. Its failure was not a lock rejection.
+
+Use [Step 37b](step_37b_guard_xatlas_download.md) for future retries after the
+corresponding original job has ended. Its wrapper adds a queue check and a
+per-file directory lock. The v01 scripts remain unchanged for the running
+jobs. The original submission commands below are retained as history.
+
 The external evaluation protocol was published at
 `xatlas-external-protocol-v01`, commit
 `318a5e2162151a7245bf9df983830dfb3f465553`.
@@ -35,7 +47,8 @@ sbatch slurm/step_37_download_xatlas_h5ad.slurm HCT116
 This reserves one CPU and 2 GB with a 48-hour wall limit. It does not reserve
 48 hours of actual transfer time or guarantee a completion time.
 The download retries up to five times and resumes `.partial` on each attempt.
-A file lock prevents simultaneous writers. The script checks the expected size
+The v01 advisory lock was intended to prevent simultaneous writers; the incident
+above shows that exclusion was not established on the HPC. The script checks the expected size
 and published full-file MD5 before publishing the final filename, then computes
 a local SHA256. The two hash checks each read the entire file.
 
