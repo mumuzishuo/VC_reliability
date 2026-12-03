@@ -28,8 +28,11 @@ The user supplied an empty live queue and these terminal states:
 
 These states are failures before the Slurm 48-hour wall limit. The original
 client had `--max-time 129600`, a 36-hour deadline for each curl operation.
-Both durations are consistent with that deadline followed by short retries;
-the exact exit sequence still requires the original error logs.
+The user subsequently supplied both error logs: each first transfer reached
+the 36-hour limit with curl exit 28, then four retries failed with curl exit 7
+and S3 connection refusal. The received prefixes were 70,118,998,145 bytes for
+HCT116 and 63,843,498,375 bytes for HEK293T.
+The guarded retry submissions are 3274076 and 3274077; see Step 37c.
 The earlier extra job 3258268 had separately confirmed S3 connection refusal.
 
 After confirmation that the original jobs had ended, the shared downloader

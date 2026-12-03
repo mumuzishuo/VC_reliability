@@ -11,11 +11,14 @@ The partial files remain at the default data directory:
 | HCT116 | 65.30 GiB | 194.98 GiB | 33.5% |
 | HEK293T | 59.46 GiB | 326.12 GiB | 18.2% |
 
-The client imposed a 36-hour curl deadline, shorter than the 48-hour Slurm
-limit. The identical run durations are consistent with that limit and retries;
-the original error logs are still needed to confirm the entire failure sequence.
+The original error logs now confirm the failure sequence. Both first transfers
+ended with curl exit 28 at the 36-hour operation deadline, before Slurm's 48-hour
+limit. HCT116 had received 70,118,998,145 bytes and HEK293T 63,843,498,375 bytes.
+Each then made four retries that failed with curl exit 7, reporting connection
+refusal at s3-eu-west-1.amazonaws.com. The old deadline and subsequent connection
+failures are distinct issues.
 The fix removes the curl operation deadline. It keeps the connect timeout,
-low-speed protection, five retries, file size checks, full-file MD5,
+low-speed protection, five attempts, file size checks, full-file MD5,
 SHA256 receipt and guarded single-writer entry point.
 It does not guarantee S3 reachability or automatically extend Slurm wall time.
 
@@ -39,6 +42,30 @@ The downloader reads the actual local byte count at resume time.
 Its log prints `RESUME_BYTES` and each attempt's HTTP status, curl exit code,
 received bytes, elapsed seconds and average bytes per second.
 A new complete-file candidate must still match the pinned MD5 before publication.
+
+## Confirmed retry submissions
+
+The user pulled code commit `36a0ccc` and submitted the guarded jobs:
+
+| Context | New job | Status established by supplied output |
+| --- | ---: | --- |
+| HCT116 | 3274076 | Submitted; transfer progress not yet checked |
+| HEK293T | 3274077 | Submitted; transfer progress not yet checked |
+
+Submission alone does not establish a running transfer. Check these jobs before
+another submission:
+
+```bash
+sacct -X -j 3274076,3274077 --format=JobID,State,ExitCode,Elapsed
+tail -n 12 logs/v02_xatlas_h5ad_intake/step37b_3274076.out
+tail -n 12 logs/v02_xatlas_h5ad_intake/step37b_3274077.out
+ls -lh "$HOME/VC_reliability/raw/xatlas_v3/"
+```
+
+The resume offsets should reflect the existing local prefixes. Growth beyond
+those offsets establishes new received bytes; acceptance still requires size
+and MD5 verification. If requests again report curl exit 7 with no new bytes,
+inspect that job's network errors rather than repeating the submission.
 
 ## Check the newly returned job IDs
 
