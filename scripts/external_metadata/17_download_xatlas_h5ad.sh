@@ -44,6 +44,7 @@ if [ ! -e "$file" ]; then
     test -f "$partial"
     current_bytes=$(stat -c '%s' -- "$partial")
   fi
+  printf 'RESUME_BYTES=%s\n' "$current_bytes"
   if [ "$current_bytes" -gt "$expected_bytes" ]; then
     echo "Partial file exceeds the expected size; inspect it before retrying" >&2
     exit 1
@@ -61,15 +62,16 @@ if [ ! -e "$file" ]; then
     echo "Starting or resuming download. Curl progress is in the Slurm .err log."
     for attempt in 1 2 3 4 5; do
       printf 'DOWNLOAD_ATTEMPT=%s\n' "$attempt"
+      # Slurm bounds the whole job; do not cut a healthy slow transfer at 36 hours.
       # Each attempt starts at the official URL and resumes the local prefix.
       if curl --disable --fail --show-error --location --progress-bar \
           --proto '=https' --proto-redir '=https' --max-redirs 4 \
-          --connect-timeout 30 --max-time 129600 \
+          --connect-timeout 30 --max-time 0 \
           --speed-limit 1024 --speed-time 300 \
           --header 'Accept-Encoding: identity' \
           --continue-at - --max-filesize "$expected_bytes" \
           --output "$partial" \
-          --write-out 'HTTP=%{http_code} BYTES_THIS_ATTEMPT=%{size_download}\n' \
+          --write-out 'HTTP=%{http_code} CURL_EXIT=%{exitcode} BYTES_THIS_ATTEMPT=%{size_download} SECONDS=%{time_total} AVG_BYTES_PER_SECOND=%{speed_download}\n' \
           -- "$url"; then
         break
       fi

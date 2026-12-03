@@ -17,9 +17,37 @@ The v01 advisory lock did not exclude that additional job. Its site-specific
 cause is unresolved. Do not claim that its failure was a lock rejection.
 Retain the original running jobs and their partial files.
 
+## Resumption checkpoint — 2026-12-04
+
+The user supplied an empty live queue and these terminal states:
+
+| Context | Original job | State | Elapsed | Slurm-reported end | Local partial file |
+| --- | ---: | --- | --- | --- | --- |
+| HCT116 | 3252363 | FAILED, 1:0 | 36:01:14 | 2026-12-02T04:14:58 | 65.30 / 194.98 GiB, 33.5% |
+| HEK293T | 3254594 | FAILED, 1:0 | 36:01:14 | 2026-12-02T12:50:52 | 59.46 / 326.12 GiB, 18.2% |
+
+These states are failures before the Slurm 48-hour wall limit. The original
+client had `--max-time 129600`, a 36-hour deadline for each curl operation.
+Both durations are consistent with that deadline followed by short retries;
+the exact exit sequence still requires the original error logs.
+The earlier extra job 3258268 had separately confirmed S3 connection refusal.
+
+After confirmation that the original jobs had ended, the shared downloader
+was changed to `--max-time 0`. This removes the per-operation deadline while
+retaining Slurm's 48-hour job limit, the connection timeout and low-speed
+stall protection. This change does not fix a refused network connection.
+The client now logs the resume offset, curl exit code, bytes received,
+transfer duration and average speed at the end of each attempt.
+
+Continue with [Step 37c](step_37c_resume_xatlas_downloads.md).
+The existing partial files are retained. Published full-file MD5 remains
+required before accepting either input.
+
 ## New protection
 
-`18_guard_xatlas_download.sh` wraps the unchanged v01 downloader.
+`18_guard_xatlas_download.sh` wraps the shared downloader; the original running
+code was preserved at the December 1 checkpoint. The December 4 timeout change
+was made after the original jobs had ended.
 
 1. It reads the current user's complete Slurm queue. It refuses a new HCT116
    retry while original job 3252363 is active, or an HEK293T retry while
@@ -33,18 +61,20 @@ Retain the original running jobs and their partial files.
    after an unclean termination; inspect its owner and confirm the writer
    has ended before removing it. There is no automatic lock-age expiry.
 4. The original size/MD5 verification, SHA256 receipt and resume behavior
-   remain in the byte-for-byte preserved v01 script.
+   remain in the shared downloader. The transfer deadline was updated only
+   after the original jobs had ended, as recorded above.
 
 The queue checks above explicitly cover the two existing v01 jobs. They do not
 retrofit a lock into those jobs. Use only the guarded entry point for future
 retries; older entry points do not participate in its directory lock.
-Preserve both running v01 script files so their completion manifests still
-identify the code that actually ran.
+Do not edit a downloader used by an active job. Record the retry's code commit
+and source hashes in its new run directory.
 
 ## Future retry, after this context's original job has ended
 
-For now keep jobs 3252363 and 3254594. When a context needs a new retry,
-check its old state and use this entry point:
+At the December 1 checkpoint the original jobs were kept running. The December 4
+checkpoint confirms both have ended. For a new retry, check the current queue
+and use this guarded entry point:
 
 ```bash
 cd "$HOME/VC_reliability_repo" &&
