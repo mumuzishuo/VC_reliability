@@ -1,6 +1,54 @@
 # Step 37c · Resume the two partially downloaded X-Atlas inputs
 
-## Confirmed state from the user, 2026-12-04
+## Latest confirmed checkpoint, 2026-12-07
+
+The user's complete queue is empty. Both guarded retries ended before Slurm's
+48-hour limit and retained their partial files:
+
+| Context | Job | State | Elapsed | Slurm-reported end | Local partial file |
+| --- | ---: | --- | --- | --- | --- |
+| HCT116 | 3274076 | FAILED, 1:0 | 20:29:10 | 2026-12-04T21:51:14 | 93.65 / 194.98 GiB, 48.03% |
+| HEK293T | 3274077 | FAILED, 1:0 | 20:29:11 | 2026-12-04T21:51:15 | 87.87 / 326.12 GiB, 26.94% |
+
+Each first request failed with curl exit 6 (api.figshare.com name resolution).
+The second request returned HTTP 206 and received new data: 30,437,284,506 bytes
+for HCT116 and 30,502,858,792 bytes for HEK293T. Both then ended with curl exit 28:
+"Operation too slow. Less than 1024 bytes/sec transferred the last 300 seconds."
+The final three attempts failed with curl exit 7 and S3 connection refusal.
+
+This confirms a low-speed abort followed by connection failures, not the
+previously removed 36-hour operation deadline or the Slurm wall limit.
+The near-simultaneous failures suggest a shared network interruption, but do not
+identify whether the cause was a compute node, gateway or remote service.
+The received bytes are retained; neither complete-file MD5 has been verified.
+
+## Updated retry policy
+
+After confirmation that both jobs had ended, the shared downloader was changed
+from five attempts with 15-second pauses to **12 attempts with 300-second pauses**.
+Each curl invocation still starts at the pinned official URL and resumes the
+current local prefix. If all attempts immediately fail, the pauses span about
+55 minutes plus request time, rather than exhausting the retry budget in a few
+seconds. Slurm still bounds the job at 48 hours.
+
+The 1 KiB/s, 300-second low-speed protection remains enabled, as do the connection
+timeout, single-writer guard, expected file size and full-file MD5 checks.
+The change allows more recovery time; it does not repair DNS/S3 access or increase
+download bandwidth. A stale writer directory is still inspected rather than
+automatically deleted.
+
+Ten local fixture-based integration scenarios passed, including recovery after
+four connection failures and continuation after a partially received transfer
+exits with code 28. Persistent failure preserves the prefix and releases the
+guard; same-file concurrency is rejected even with advisory flock disabled.
+The tests mock retry sleeping and network responses; they do not test HPC
+connectivity.
+
+Use the guarded commands below once per context after checking the live queue.
+A complete byte count alone is not acceptance: require full-file MD5 and the
+`XATLAS_GUARDED_INTAKE_COMPLETE` completion record.
+
+## Historical checkpoint, 2026-12-04
 
 No running or queued jobs were listed. Original HCT116 job 3252363 and
 HEK293T job 3254594 both failed with exit code 1:0 after 36:01:14.
@@ -47,13 +95,13 @@ A new complete-file candidate must still match the pinned MD5 before publication
 
 The user pulled code commit `36a0ccc` and submitted the guarded jobs:
 
-| Context | New job | Status established by supplied output |
+| Context | Job | Latest reported outcome |
 | --- | ---: | --- |
-| HCT116 | 3274076 | Submitted; transfer progress not yet checked |
-| HEK293T | 3274077 | Submitted; transfer progress not yet checked |
+| HCT116 | 3274076 | FAILED after 20:29:10; partial retained at 48.03% |
+| HEK293T | 3274077 | FAILED after 20:29:11; partial retained at 26.94% |
 
-Submission alone does not establish a running transfer. Check these jobs before
-another submission:
+These submissions subsequently failed as detailed in the latest checkpoint.
+Check the current queue and these terminal records before another submission:
 
 ```bash
 sacct -X -j 3274076,3274077 --format=JobID,State,ExitCode,Elapsed

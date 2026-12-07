@@ -60,8 +60,10 @@ if [ ! -e "$file" ]; then
 
   if [ "$current_bytes" -lt "$expected_bytes" ]; then
     echo "Starting or resuming download. Curl progress is in the Slurm .err log."
-    for attempt in 1 2 3 4 5; do
-      printf 'DOWNLOAD_ATTEMPT=%s\n' "$attempt"
+    max_attempts=12
+    retry_delay=300
+    for ((attempt=1; attempt<=max_attempts; attempt++)); do
+      printf 'DOWNLOAD_ATTEMPT=%s/%s\n' "$attempt" "$max_attempts"
       # Slurm bounds the whole job; do not cut a healthy slow transfer at 36 hours.
       # Each attempt starts at the official URL and resumes the local prefix.
       if curl --disable --fail --show-error --location --progress-bar \
@@ -75,12 +77,12 @@ if [ ! -e "$file" ]; then
           -- "$url"; then
         break
       fi
-      if [ "$attempt" -eq 5 ]; then
+      if [ "$attempt" -eq "$max_attempts" ]; then
         echo "Download failed; partial file is preserved for a new job" >&2
         exit 1
       fi
-      echo "Retrying after 15 seconds; partial file is preserved."
-      sleep 15
+      echo "Retrying after $retry_delay seconds; partial file is preserved."
+      sleep "$retry_delay"
     done
   fi
 fi
