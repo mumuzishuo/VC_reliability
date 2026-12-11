@@ -1,6 +1,82 @@
 # Step 37c · Resume the two partially downloaded X-Atlas inputs
 
-## Latest confirmed checkpoint, 2026-12-07
+## Latest confirmed checkpoint, 2026-12-11
+
+The user's queue is empty. HCT116 retry 3316489 and HEK293T retry 3316490
+both failed with exit code 75:0 after three seconds on 2026-12-09T21:54:03.
+They stopped at the existing writer directories before starting the downloader.
+
+The preceding writers, 3306736 and 3306737, were stopped by Slurm at
+2026-12-09T15:20:11 because of the 48-hour job limit. Before that stop, a
+30-second sample reported only 0.01 MiB/s for HCT116 and 0.00 MiB/s for HEK293T.
+The exact filesystem sizes supplied on December 11 are:
+
+| Context | Partial bytes | Downloaded | Expected total | Progress |
+| --- | ---: | ---: | ---: | ---: |
+| HCT116 | 172480142107 | 160.63 GiB | 194.98 GiB | 82.39% |
+| HEK293T | 165784021423 | 154.40 GiB | 326.12 GiB | 47.34% |
+
+No complete input or full-file MD5 acceptance has been reported.
+
+## Recover a verified stale writer record, then resume
+
+The new explicit recovery command requires a cell line and the expected previous
+writer job ID. It checks the directory and owner record, requires the current
+user to own both, reads the live queue, and requires accounting to show that exact
+job in a terminal state. Queue/accounting errors, active owners, mismatched job
+IDs, symlinks or unexpected directory contents stop recovery.
+
+Only after these checks does it move the owner record into a unique directory
+under `raw/xatlas_v3/stale_lock_records/`, save the accounting verification,
+and remove the now-empty writer directory with `rmdir`.
+It does not open, rename or delete an H5AD, partial transfer or advisory lock file.
+There is no automatic lock-age expiry.
+
+Use 3306736 and 3306737 as the expected previous writer IDs below; 3316489 and
+3316490 were rejected before acquiring those locks. If the recorded owner differs,
+the command stops for inspection rather than clearing a different owner's lock.
+
+```bash
+cd "$HOME/VC_reliability_repo" &&
+git pull --ff-only origin dev &&
+python3 scripts/external_metadata/19_clear_stale_xatlas_lock.py HCT116 3306736 &&
+python3 scripts/external_metadata/19_clear_stale_xatlas_lock.py HEK293T 3306737 &&
+mkdir -p logs/v02_xatlas_h5ad_intake &&
+bash -n scripts/external_metadata/17_download_xatlas_h5ad.sh &&
+sbatch slurm/step_37b_guard_xatlas_download.slurm HCT116 &&
+sbatch slurm/step_37b_guard_xatlas_download.slurm HEK293T
+```
+
+The guarded entry point still excludes concurrent writers. Retain the partial
+files; the downloader determines the actual resume offsets at runtime.
+
+## Detect slow connections in future retries
+
+After both reported download attempts had ended and the user supplied an empty
+queue, the low-speed floor was raised from 1 KiB/s to **32 KiB/s for 300 seconds**.
+This is below the previously observed healthy rate of roughly 0.4–0.7 MiB/s and
+allows the client to reconnect when a connection keeps delivering only a trickle.
+The 12-attempt limit, 300-second retry pauses and 48-hour Slurm limit remain.
+
+This change does not guarantee network recovery or higher bandwidth. Expected
+sizes, source URLs, published MD5 values, resume behavior and final-file
+publication rules remain unchanged. Acceptance requires the full-file MD5 check
+and the `XATLAS_GUARDED_INTAKE_COMPLETE` record.
+
+Validation: Bash syntax and ten download/guard integration scenarios passed.
+Ten isolated recovery CLI tests passed, including terminal-owner archival,
+active-owner refusal, queue/accounting failure, mismatched metadata, unexpected
+contents, symlink refusal, preservation of partial bytes and advisory locks,
+and a repeat invocation after successful recovery. Slurm and network responses
+are fixtures; no HPC lock was changed from this environment.
+
+The recovery tests are reproducible with:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_xatlas_lock_recovery.py' -v
+```
+
+## Historical checkpoint, 2026-12-07
 
 The user's complete queue is empty. Both guarded retries ended before Slurm's
 48-hour limit and retained their partial files:
@@ -22,7 +98,7 @@ The near-simultaneous failures suggest a shared network interruption, but do not
 identify whether the cause was a compute node, gateway or remote service.
 The received bytes are retained; neither complete-file MD5 has been verified.
 
-## Updated retry policy
+## December 7 retry policy
 
 After confirmation that both jobs had ended, the shared downloader was changed
 from five attempts with 15-second pauses to **12 attempts with 300-second pauses**.

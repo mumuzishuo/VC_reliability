@@ -69,7 +69,7 @@ if [ ! -e "$file" ]; then
       if curl --disable --fail --show-error --location --progress-bar \
           --proto '=https' --proto-redir '=https' --max-redirs 4 \
           --connect-timeout 30 --max-time 0 \
-          --speed-limit 1024 --speed-time 300 \
+          --speed-limit 32768 --speed-time 300 \
           --header 'Accept-Encoding: identity' \
           --continue-at - --max-filesize "$expected_bytes" \
           --output "$partial" \
